@@ -1,0 +1,136 @@
+{% extends 'tienda/base.html' %}
+{% load static %}
+{% block title %}Too App List Girls - Lista de Tareas{% endblock %}
+{% block extra_css %}
+<style>
+    .todo-container {
+        background: rgba(255,255,255,0.95);
+        border-radius: 24px;
+        box-shadow: 0 8px 32px 0 rgba(255, 105, 180, 0.2);
+        padding: 2.5rem 2rem 2rem 2rem;
+        width: 420px;
+        text-align: center;
+        margin-top: 2.5rem;
+    }
+    .todo-title {
+        font-family: 'Pacifico', cursive;
+        font-size: 2.2rem;
+        color: #ff69b4;
+        margin-bottom: 1.5rem;
+        letter-spacing: 2px;
+        text-shadow: 2px 2px 8px #fff0f6;
+    }
+    .todo-form input, .todo-form textarea, .todo-form select {
+        width: 90%;
+        padding: 0.7rem;
+        margin: 0.5rem 0;
+        border: 2px solid #ff69b4;
+        border-radius: 12px;
+        font-size: 1rem;
+        background: #fff0f6;
+        color: #d72660;
+    }
+    .todo-form input[type="submit"] {
+        background: #ff69b4;
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        padding: 0.7rem 2rem;
+        font-size: 1.1rem;
+        font-family: 'Orbitron', 'Arial', sans-serif;
+        cursor: pointer;
+        margin-top: 1rem;
+        box-shadow: 0 2px 8px #ffb6d5;
+        transition: background 0.2s;
+    }
+    .todo-form input[type="submit"]:hover {
+        background: #d72660;
+    }
+    .filtros {
+        margin-bottom: 1.2rem;
+    }
+    .filtros a {
+        color: #ff69b4;
+        text-decoration: none;
+        font-weight: bold;
+        margin: 0 0.5rem;
+        transition: color 0.2s;
+    }
+    .filtros a.selected, .filtros a:hover {
+        color: #d72660;
+        text-decoration: underline;
+    }
+    .tarea {
+        background: #fff0f6;
+        border: 1.5px solid #ff69b4;
+        border-radius: 12px;
+        margin: 0.7rem 0;
+        padding: 1rem;
+        text-align: left;
+        position: relative;
+    }
+    .tarea.completada {
+        background: #ffe4f2;
+        text-decoration: line-through;
+        opacity: 0.7;
+    }
+    .tarea .acciones {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+    }
+    .tarea .acciones form, .tarea .acciones a {
+        display: inline;
+    }
+    .tarea .fecha {
+        font-size: 0.95rem;
+        color: #d72660;
+    }
+    .todo-footer {
+        margin-top: 1.5rem;
+        color: #ff69b4;
+        font-size: 0.95rem;
+        letter-spacing: 1px;
+    }
+</style>
+{% endblock %}
+{% block content %}
+<div class="todo-container">
+    <div class="todo-title">Too App List Girls</div>
+    <div class="filtros">
+        <a href="?filtro=todas" class="{% if filtro == 'todas' %}selected{% endif %}">Todas</a>
+        <a href="?filtro=pendientes" class="{% if filtro == 'pendientes' %}selected{% endif %}">Pendientes</a>
+        <a href="?filtro=completadas" class="{% if filtro == 'completadas' %}selected{% endif %}">Completadas</a>
+    </div>
+    <form method="post" action="{% url 'crear_tarea' %}" class="todo-form">
+        {% csrf_token %}
+        <input type="text" name="titulo" placeholder="Título" required>
+        <textarea name="descripcion" placeholder="Descripción" rows="2"></textarea>
+        <input type="date" name="fecha_limite" placeholder="Fecha límite">
+        <input type="submit" value="Agregar Tarea">
+    </form>
+    <div class="tareas-lista">
+        {% for tarea in tareas %}
+            <div class="tarea {% if tarea.estado == 'completada' %}completada{% endif %}">
+                <strong>{{ tarea.titulo }}</strong><br>
+                <span class="fecha">{{ tarea.fecha_limite|date:'d/m/Y' }}</span><br>
+                <span>{{ tarea.descripcion }}</span>
+                <div class="acciones">
+                    {% if tarea.estado == 'pendiente' %}
+                    <form method="post" action="{% url 'completar_tarea' tarea.id %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" style="background:none;border:none;color:#ff69b4;cursor:pointer;">✔</button>
+                    </form>
+                    {% endif %}
+                    <form method="post" action="{% url 'eliminar_tarea' tarea.id %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" style="background:none;border:none;color:#d72660;cursor:pointer;">🗑</button>
+                    </form>
+                </div>
+            </div>
+        {% empty %}
+            <p>No hay tareas.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
