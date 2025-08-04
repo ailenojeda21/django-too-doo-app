@@ -126,7 +126,11 @@ def perfil(request):
         if cambios:
             user.save()
             perfil_usuario.save()
-        return redirect('productos')
+        # Si está en modo avatar, volver a perfil, si no, a productos
+        if modo_avatar:
+            return redirect('perfil')
+        else:
+            return redirect('productos')
     return render(request, 'tienda/perfil.html', {
         'usuario': user,
         'perfil': perfil_usuario,

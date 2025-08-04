@@ -2,6 +2,7 @@ from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.db import models
 from django.contrib.auth.models import User
+from django.db import models
 
 
 # Avatares predeterminados
@@ -29,10 +30,6 @@ def crear_perfil_usuario(sender, instance, created, **kwargs):
 @receiver(post_save, sender=User)
 def guardar_perfil_usuario(sender, instance, **kwargs):
     instance.perfil.save()
-from django.db import models
-
-
-from django.contrib.auth.models import User
 
 class Producto(models.Model):
     nombre = models.CharField(max_length=100)   # Nombre del producto

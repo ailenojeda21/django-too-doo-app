@@ -82,8 +82,8 @@
         {% endif %}
         <form method="post" class="login-form">
             {% csrf_token %}
-            <input type="text" name="username" placeholder="Usuario" required autofocus>
-            <input type="password" name="password" placeholder="Contraseña" required>
+            <input type="text" name="username" placeholder="Usuario" autocomplete="off" required autofocus>
+            <input type="password" name="password" placeholder="Contraseña" autocomplete="off" required>
             <input type="submit" name="login" value="Iniciar Sesión">
         </form>
         <form method="post" style="margin-top:1rem;">

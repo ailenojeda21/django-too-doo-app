@@ -1,16 +1,35 @@
 {% extends 'tienda/base.html' %}
 {% load static %}
 {% block title %}Too App List Girls - Lista de Tareas{% endblock %}
+
 {% block extra_css %}
 <style>
-    .todo-container {
+    html, body {
+        overflow-x: hidden !important;
+        overflow-y: hidden !important;
+        height: 100%;
+    }
+    body {
+        min-height: 100vh;
+    }
+    .main-content {
+        min-height: 80vh;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 3rem;
+        width: 100vw;
+        box-sizing: border-box;
+        padding-bottom: 3rem;
+    }
+    .todo-form-container {
         background: rgba(255,255,255,0.95);
         border-radius: 24px;
         box-shadow: 0 8px 32px 0 rgba(255, 105, 180, 0.2);
-        padding: 2.5rem 2rem 2rem 2rem;
-        width: 420px;
+        padding: 1.2rem;
+        width: 340px;
+        margin-top: 2rem;
         text-align: center;
-        margin-top: 2.5rem;
     }
     .todo-title {
         font-family: 'Pacifico', cursive;
@@ -19,6 +38,13 @@
         margin-bottom: 1.5rem;
         letter-spacing: 2px;
         text-shadow: 2px 2px 8px #fff0f6;
+    }
+    .crear-tarea-title {
+        font-family: 'Orbitron', Arial, sans-serif;
+        font-size: 1.3rem;
+        color: #d72660;
+        margin-bottom: 1.2rem;
+        letter-spacing: 1px;
     }
     .todo-form input, .todo-form textarea, .todo-form select {
         width: 90%;
@@ -39,15 +65,27 @@
         font-size: 1.1rem;
         font-family: 'Orbitron', 'Arial', sans-serif;
         cursor: pointer;
-        margin-top: 1rem;
+        margin-top: 2rem;
         box-shadow: 0 2px 8px #ffb6d5;
         transition: background 0.2s;
     }
     .todo-form input[type="submit"]:hover {
         background: #d72660;
     }
+    .tareas-lista-container {
+        background: rgba(255,255,255,0.95);
+        border-radius: 24px;
+        box-shadow: 0 8px 32px 0 rgba(255, 105, 180, 0.2);
+        padding: 1.2rem;
+        width: 390px;
+        margin-top: 2rem;
+        min-height: 320px;
+        max-height: 70vh;
+        overflow-y: auto;
+    }
     .filtros {
         margin-bottom: 1.2rem;
+        text-align: center;
     }
     .filtros a {
         color: #ff69b4;
@@ -92,45 +130,122 @@
         font-size: 0.95rem;
         letter-spacing: 1px;
     }
+    @media (max-width: 900px) {
+        .main-content {
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        .todo-form-container, .tareas-lista-container {
+            width: 95vw;
+            min-width: 0;
+        }
+    }
 </style>
 {% endblock %}
+
 {% block content %}
-<div class="todo-container">
-    <div class="todo-title">Too App List Girls</div>
-    <div class="filtros">
-        <a href="?filtro=todas" class="{% if filtro == 'todas' %}selected{% endif %}">Todas</a>
-        <a href="?filtro=pendientes" class="{% if filtro == 'pendientes' %}selected{% endif %}">Pendientes</a>
-        <a href="?filtro=completadas" class="{% if filtro == 'completadas' %}selected{% endif %}">Completadas</a>
+<div class="main-content">
+    <div class="todo-form-container">
+        <div class="crear-tarea-title">Crear nueva tarea</div>
+        <form method="post" action="{% url 'crear_tarea' %}" class="todo-form">
+            {% csrf_token %}
+            <input type="text" name="titulo" placeholder="Título" required>
+            <textarea name="descripcion" placeholder="Descripción" rows="2"></textarea>
+            <input type="date" name="fecha_limite" placeholder="Fecha límite" id="fecha_limite_input">
+            <input type="submit" value="Agregar Tarea">
+        </form>
     </div>
-    <form method="post" action="{% url 'crear_tarea' %}" class="todo-form">
-        {% csrf_token %}
-        <input type="text" name="titulo" placeholder="Título" required>
-        <textarea name="descripcion" placeholder="Descripción" rows="2"></textarea>
-        <input type="date" name="fecha_limite" placeholder="Fecha límite">
-        <input type="submit" value="Agregar Tarea">
-    </form>
-    <div class="tareas-lista">
-        {% for tarea in tareas %}
-            <div class="tarea {% if tarea.estado == 'completada' %}completada{% endif %}">
-                <strong>{{ tarea.titulo }}</strong><br>
-                <span class="fecha">{{ tarea.fecha_limite|date:'d/m/Y' }}</span><br>
-                <span>{{ tarea.descripcion }}</span>
-                <div class="acciones">
-                    {% if tarea.estado == 'pendiente' %}
-                    <form method="post" action="{% url 'completar_tarea' tarea.id %}" style="display:inline;">
-                        {% csrf_token %}
-                        <button type="submit" style="background:none;border:none;color:#ff69b4;cursor:pointer;">✔</button>
-                    </form>
-                    {% endif %}
-                    <form method="post" action="{% url 'eliminar_tarea' tarea.id %}" style="display:inline;">
-                        {% csrf_token %}
-                        <button type="submit" style="background:none;border:none;color:#d72660;cursor:pointer;">🗑</button>
-                    </form>
+
+    <div class="tareas-lista-container">
+        <div class="filtros">
+            <a href="?filtro=todas" class="{% if filtro == 'todas' %}selected{% endif %}">Todas</a>
+            <a href="?filtro=pendientes" class="{% if filtro == 'pendientes' %}selected{% endif %}">Pendientes</a>
+            <a href="?filtro=completadas" class="{% if filtro == 'completadas' %}selected{% endif %}">Completadas</a>
+        </div>
+        <div class="tareas-lista" id="tareas-lista">
+            {% for tarea in tareas %}
+                <div class="tarea tarea-item {% if tarea.estado == 'completada' %}completada{% endif %}" style="display:none;">
+                    <strong>{{ tarea.titulo }}</strong><br>
+                    <span class="fecha">{{ tarea.fecha_limite|date:'d/m/Y' }}</span><br>
+                    <span>{{ tarea.descripcion }}</span>
+                    <div class="acciones">
+                        {% if tarea.estado == 'pendiente' %}
+                        <form method="post" action="{% url 'completar_tarea' tarea.id %}" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" style="background:none;border:none;color:#ff69b4;cursor:pointer;">✔</button>
+                        </form>
+                        {% endif %}
+                        <form method="post" action="{% url 'eliminar_tarea' tarea.id %}" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" style="background:none;border:none;color:#d72660;cursor:pointer;">🗑</button>
+                        </form>
+                    </div>
                 </div>
-            </div>
-        {% empty %}
-            <p>No hay tareas.</p>
-        {% endfor %}
+            {% empty %}
+                <p id="no-tareas">No hay tareas.</p>
+            {% endfor %}
+        </div>
+
+        <div id="tareas-nav" style="display:none; text-align:center; margin-top:1rem;">
+            <button id="btn-prev" style="display:inline-block; margin-right:1.5rem; background:#ff69b4; color:#fff; border:none; border-radius:8px; padding:0.5rem 1.2rem; font-size:1rem; cursor:pointer;">Anterior</button>
+            <button id="btn-next" style="display:inline-block; background:#ff69b4; color:#fff; border:none; border-radius:8px; padding:0.5rem 1.2rem; font-size:1rem; cursor:pointer;">Siguiente</button>
+        </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Bloquear fechas pasadas
+window.addEventListener('DOMContentLoaded', function() {
+    var input = document.getElementById('fecha_limite_input');
+    if (input) {
+        var today = new Date();
+        var yyyy = today.getFullYear();
+        var mm = String(today.getMonth() + 1).padStart(2, '0');
+        var dd = String(today.getDate()).padStart(2, '0');
+        var minDate = yyyy + '-' + mm + '-' + dd;
+        input.setAttribute('min', minDate);
+    }
+});
+
+// Paginación de tareas
+document.addEventListener('DOMContentLoaded', function() {
+    const tareas = Array.from(document.querySelectorAll('.tarea-item'));
+    const nav = document.getElementById('tareas-nav');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const tareasPorPagina = 3;
+    let pagina = 0;
+
+    function mostrarPagina() {
+        tareas.forEach((t, i) => {
+            t.style.display = (i >= pagina * tareasPorPagina && i < (pagina + 1) * tareasPorPagina) ? '' : 'none';
+        });
+        if (tareas.length > tareasPorPagina) {
+            nav.style.display = 'block';
+            btnPrev.disabled = pagina === 0;
+            btnNext.disabled = (pagina + 1) * tareasPorPagina >= tareas.length;
+        } else {
+            nav.style.display = 'none';
+        }
+    }
+    if (tareas.length > 0) {
+        mostrarPagina();
+        btnPrev.addEventListener('click', function() {
+            if (pagina > 0) {
+                pagina--;
+                mostrarPagina();
+            }
+        });
+        btnNext.addEventListener('click', function() {
+            if ((pagina + 1) * tareasPorPagina < tareas.length) {
+                pagina++;
+                mostrarPagina();
+            }
+        });
+    }
+});
+</script>
 {% endblock %}

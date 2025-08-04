@@ -3,6 +3,10 @@
 {% block title %}Perfil - Too App List Girls{% endblock %}
 {% block extra_css %}
 <style>
+    body {
+    overflow-y: hidden;
+}
+
     .perfil-container {
         background: rgba(255,255,255,0.95);
         border-radius: 24px;
@@ -10,12 +14,12 @@
         padding: 2.5rem 2rem 2rem 2rem;
         width: 440px;
         text-align: center;
+        margin-top: 0rem;
     }
     .perfil-title {
         font-family: 'Pacifico', cursive;
         font-size: 2.2rem;
         color: #ff69b4;
-        margin-bottom: 1.5rem;
         letter-spacing: 2px;
         text-shadow: 2px 2px 8px #fff0f6;
     }
@@ -120,40 +124,52 @@
 </style>
 {% endblock %}
 {% block content %}
-<div class="perfil-container">
-    <div class="perfil-title">Perfil</div>
-    <div class="perfil-fecha">Miembro desde: {{ usuario.date_joined|date:'d/m/Y H:i' }}</div>
-    <img class="perfil-avatar-img" id="avatar-preview" src="{% static 'avatars/'|add:perfil.avatar %}" alt="Avatar actual">
-    {% if not modo_avatar %}
-    <form method="post" class="perfil-form">
-        {% csrf_token %}
-        <div class="perfil-label">Nombre de usuario</div>
-        <input type="text" name="nombre" value="{{ usuario.username }}" required>
-        <div class="perfil-label">Correo electrónico</div>
-        <input type="email" name="email" value="{{ usuario.email }}" required>
-        <a href="?cambiar_avatar=1" class="cambiar-btn">Cambiar avatar</a>
-        <button type="submit" name="cancelar" class="cancelar-btn">Cancelar</button>
-        <input type="submit" value="Guardar cambios">
-    </form>
-    {% else %}
-    <form method="post" class="perfil-form" id="avatar-form">
-        {% csrf_token %}
-      
-        <div class="perfil-label" style="margin-top:2.2rem;margin-bottom:1.2rem;">Elegí tu avatar</div>
-        <div class="avatar-select">
-        {% for value, label in opciones_avatar %}
-                <label>
-                    <input type="radio" name="avatar" value="{{ value }}" {% if perfil.avatar == value %}checked{% endif %} style="display:none;" onchange="document.getElementById('avatar-preview').src='{% static 'avatars/' %}'+this.value;">
-                    <img src="{% static 'avatars/'|add:value %}" alt="{{ label }}">
-                </label>
-            {% endfor %}
-        </div>
-        <button type="submit" class="cancelar-btn" style="margin-left:0;">Guardar cambios</button>
-        <button type="submit" name="cancelar" class="cancelar-btn">Cancelar</button>
-    </form>
-    {% endif %}
-    <div class="perfil-footer">&copy; 2000 Too App List Girls</div>
+<div class="main-content" style="min-height:70vh;display:flex;align-items:center;justify-content:center;gap:2.5rem;width:100%;max-width:1100px;margin: 0 auto;box-sizing:border-box;padding:2rem 1rem;flex-wrap:wrap;">
+
+    <div class="perfil-container" style="width:390px;min-width:220px;max-width:420px;padding:1.2rem 1.2rem 1.2rem 1.2rem;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0.7rem;">
+        <div class="perfil-title" style="margin-bottom:0.8rem;">Perfil</div>
+        <img class="perfil-avatar-img" id="avatar-preview" src="{% static 'avatars/'|add:perfil.avatar %}" alt="Avatar actual" style="margin:0 auto 0.5rem auto;width:110px;height:110px;">
+        <div class="perfil-label" style="margin:0.7rem 0 0 0;font-size:1.3rem;font-weight:bold;color:#d72660;">{{ usuario.username }}</div>
+        <div class="perfil-fecha" style="margin:0.3rem 0 0.5rem 0;">Miembro desde: {{ usuario.date_joined|date:'d/m/Y H:i' }}</div>
+        {% if not modo_avatar %}
+            <a href="?cambiar_avatar=1" class="cambiar-btn" style="margin:0.3rem 0 0 0;display:inline-block;">Cambiar avatar</a>
+        {% endif %}
+    </div>
+    <div class="perfil-container" style="width:470px;min-width:250px;max-width:520px;padding:1.2rem 1.2rem 1.2rem 1.2rem;">
+        {% if not modo_avatar %}
+        <div class="perfil-title" style="margin-bottom:1.2rem;">Editar perfil</div>
+        <form method="post" class="perfil-form">
+            {% csrf_token %}
+            <div class="perfil-label">Nombre de usuario</div>
+            <input type="text" name="nombre" value="{{ usuario.username }}" required>
+            <div class="perfil-label">Correo electrónico</div>
+            <input type="email" name="email" value="{{ usuario.email }}" required>
+            <div style="display:flex;justify-content:center;gap:1.2rem;margin-top:1.5rem;">
+                <button type="submit" name="cancelar" class="cancelar-btn">Cancelar</button>
+                <input type="submit" value="Guardar cambios">
+            </div>
+        </form>
+        {% else %}
+        <div class="perfil-title" style="margin-bottom:1.2rem;">Elegí tu avatar</div>
+        <form method="post" class="perfil-form" id="avatar-form">
+            {% csrf_token %}
+            <div class="avatar-select" style="margin-top:0.5rem;margin-bottom:1.2rem;justify-content:center;gap:2.5rem;">
+            {% for value, label in opciones_avatar %}
+                    <label>
+                        <input type="radio" name="avatar" value="{{ value }}" {% if perfil.avatar == value %}checked{% endif %} style="display:none;" onchange="document.getElementById('avatar-preview').src='{% static 'avatars/' %}'+this.value;">
+                        <img src="{% static 'avatars/'|add:value %}" alt="{{ label }}" style="width:110px;height:110px;object-fit:cover;border-radius:50%;">
+                    </label>
+                {% endfor %}
+            </div>
+            <div style="display:flex;justify-content:center;gap:0.7rem;margin-top:1.2rem;">
+                <button type="submit" class="cancelar-btn" style="margin-left:0;padding:0.3rem 1rem;font-size:0.95rem;">Guardar cambios</button>
+                <button type="submit" name="cancelar" class="cancelar-btn" style="padding:0.3rem 1rem;font-size:0.95rem;">Cancelar</button>
+            </div>
+        </form>
+        {% endif %}
+    </div>
 </div>
+<div class="perfil-footer" style="text-align:center;margin-top:1.5rem;">&copy; 2000 Too App List Girls</div>
 {% endblock %}
 {% block extra_js %}
 <script>
